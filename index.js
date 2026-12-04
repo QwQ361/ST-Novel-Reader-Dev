@@ -386,6 +386,9 @@ jQuery(async () => {
     if (g.sideStoryCollectToLib === undefined) g.sideStoryCollectToLib = true;
     // 点击番外标注时隐藏配对楼层（默认开启；关闭则只标注与收录，不隐藏楼层）
     if (g.sideStoryHidePair === undefined) g.sideStoryHidePair = true;
+    // 取消番外标注时是否自动移出指令库（默认开启；关闭则保留指令库中的指令）
+    if (g.sideStoryUnmarkRemoveLib === undefined)
+      g.sideStoryUnmarkRemoveLib = true;
     // 按钮位置："topbar" = 顶栏（默认），"float" = 悬浮球，"wand" = 魔法棒菜单
     if (!g.buttonMode) g.buttonMode = "topbar";
     return g;
@@ -450,19 +453,13 @@ jQuery(async () => {
         // DOM 已同步更新：立即刷新按钮图标 + toast（不等保存/确认框）
         injectCore.refreshByMesId(mesId);
         toast("已取消番外标注");
-        // 若有匹配的指令库指令，询问是否同时移出（确认=移出，取消=保留）。
-        // 确认框不阻塞楼层恢复与 toast：在此（按钮已刷新后）再弹出。
-        if (res.commandMatch) {
-          const label = res.commandMatch.name
-            ? `「${res.commandMatch.name}」`
-            : "";
-          if (
-            window.confirm(
-              `是否同时移出番外指令库中的指令${label}？\n选择「确定」移出指令库，选择「取消」保留。`,
-            )
-          ) {
-            commandLib.deleteCommand(res.commandMatch.id);
-          }
+        // 是否自动移出指令库由设置「取消标注时移出指令库」决定（默认开启）。
+        // 关闭时保留指令库中的指令，不再逐次弹确认框。
+        if (
+          res.commandMatch &&
+          getGlobalSettings().sideStoryUnmarkRemoveLib !== false
+        ) {
+          commandLib.deleteCommand(res.commandMatch.id);
         }
         // 保存完成后重载阅读器（保证读到的分章数据包含最新标注）
         if (res.saved) {
@@ -2582,6 +2579,17 @@ jQuery(async () => {
             </label>
             <span class="novel-settings-hint">标注番外时将用户指令自动收录进番外指令库（未分类，可去指令库面板重命名/归类）。</span>
           </div>
+          <div class="novel-settings-row">
+            <span class="novel-settings-label">取消标注时移出指令库</span>
+            <label class="novel-switch">
+              <input type="checkbox" class="novel-side-story-unmark-remove-lib" ${
+                g.sideStoryUnmarkRemoveLib !== false ? "checked" : ""
+              } />
+              <span class="novel-switch-track"></span>
+              <span class="novel-switch-thumb"></span>
+            </label>
+            <span class="novel-settings-hint">取消番外标注时，自动将对应指令从番外指令库中移出（按文本匹配）。关闭则保留指令库中的指令，不再逐次弹确认框。</span>
+          </div>
         </div>
       </div>
 
@@ -2861,6 +2869,9 @@ jQuery(async () => {
     const sideStoryCollectLibInput = content.querySelector(
       ".novel-side-story-collect-lib",
     );
+    const sideStoryUnmarkRemoveLibInput = content.querySelector(
+      ".novel-side-story-unmark-remove-lib",
+    );
 
     // reloadChatForSideStory 使用外层闭包版（与楼层标注共用），此处不再重复定义
     sideStoryEnabledInput?.addEventListener("change", () => {
@@ -2880,6 +2891,10 @@ jQuery(async () => {
     });
     sideStoryCollectLibInput?.addEventListener("change", () => {
       g.sideStoryCollectToLib = sideStoryCollectLibInput.checked;
+      deps.saveSettings();
+    });
+    sideStoryUnmarkRemoveLibInput?.addEventListener("change", () => {
+      g.sideStoryUnmarkRemoveLib = sideStoryUnmarkRemoveLibInput.checked;
       deps.saveSettings();
     });
 

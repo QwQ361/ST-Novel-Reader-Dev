@@ -195,11 +195,11 @@ export function createMarkCore(deps) {
 
   /**
    * 取消楼层番外标注（撤标记 + 撤隐藏）。
-   * 指令库移除不在此处理：返回 commandMatch 供调用方（index.js）在确认后删除，
-   * 避免确认框阻塞楼层恢复与图标/toast 刷新（造成延迟）。
+   * 指令库移除不在此处理：返回 commandMatch 供调用方（index.js）按设置
+   * 「取消标注时移出指令库」决定是否删除，避免阻塞楼层恢复与图标/toast 刷新。
    * @param {number} mesId 被点击楼层索引
    * @returns {Promise<{ok:boolean, msg:string, saved:Promise|null, commandMatch:object|null}>}
-   *   commandMatch：匹配到的指令库指令（{id, name}），供调用方确认是否移除
+   *   commandMatch：匹配到的指令库指令（{id, name}），供调用方决定是否移出
    */
   async function unmark(mesId) {
     const chat = getChat();
@@ -260,9 +260,9 @@ export function createMarkCore(deps) {
       );
     }
 
-    // 3) 匹配指令库指令（不删除：由调用方确认后决定）
-    //    返回 commandMatch 让 index.js 在 toast/图标刷新之后再弹确认框，
-    //    避免确认框阻塞楼层恢复与按钮刷新。
+    // 3) 匹配指令库指令（不删除：由调用方按设置决定）
+    //    返回 commandMatch 让 index.js 在 toast/图标刷新之后再决定是否移出，
+    //    避免阻塞楼层恢复与按钮刷新。
     let commandMatch = null;
     if (userId != null && userText.trim()) {
       const cmd = findCommandByText(commandLib, userText);
