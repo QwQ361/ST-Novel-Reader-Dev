@@ -3362,6 +3362,17 @@ body.novel-theme-ocean {
 /* ---------- 目录：番外条目（样式与普通章节一致，不区分配色） ---------- */
 
 /* ---------- 楼层：番外标注按钮（.mes_button 样式跟随 ST） ---------- */
+/* 按钮行位于楼层正文下方（.mes_block 末尾）。
+   居中并左右留白：避开楼层底部两侧绝对定位的 swipe 切换按钮
+   （.swipe_left 在左下、.swipeRightBlock/.swipe_right 在右下），避免被覆盖。 */
+.novel-side-story-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 1px 48px;
+  margin-top: 4px;
+}
+
 .novel-side-story-btn {
   position: relative;
 }
