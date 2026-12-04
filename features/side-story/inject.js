@@ -1,7 +1,7 @@
 // features/side-story/inject.js
 // 番外按钮注入：
-//   1) 楼层底部：向每个楼层 .mes_block 末尾追加「标注/取消番外」按钮行，
-//      位于消息正文下方（避免生成后需回到楼层顶部才能点击）。
+//   1) 楼层底部：向每个楼层 .mes 末尾追加「标注/取消番外」按钮行，
+//      绝对定位在楼层底部，与 swipe 切换按钮同一水平（避免生成后需回到楼层顶部才能点击）。
 //   2) 输入框工具行：向 #rightSendForm（发送按钮同侧）注入「指令库」入口按钮
 // 启用番外功能时才显示；关闭时隐藏。
 // 采用事件委托（document 级 click），避免频繁重渲染造成的监听泄漏。
@@ -33,24 +33,22 @@ export function createInjectCore(deps) {
 
   /**
    * 为单个楼层注入番外按钮（幂等：已含则跳过）。
-   * 插入位置：.mes_block 末尾的专用按钮行（.novel-side-story-buttons），
-   * 位于消息正文下方，生成完毕后无需回到楼层顶部即可点击。
+   * 插入位置：.mes 末尾的专用按钮行（.novel-side-story-buttons），
+   * 绝对定位在楼层底部，与 swipe 切换按钮同一水平，生成完毕后无需回到楼层顶部即可点击。
    * @param {HTMLElement} mesEl .mes 楼层根元素
    * @param {number} mesId 楼层索引
    */
   function injectIntoMessage(mesEl, mesId) {
     if (!mesEl) return;
-    const mesBlock = mesEl.querySelector(".mes_block");
-    if (!mesBlock) return;
     // 幂等：按钮已存在则只同步状态（标注/取消后配对楼层的按钮也要刷新）
     let btn = mesEl.querySelector(".novel-side-story-btn");
     if (!btn) {
-      // 楼层底部按钮行容器（放在消息正文下方）
-      let row = mesBlock.querySelector(".novel-side-story-buttons");
+      // 楼层底部按钮行容器（绝对定位在 .mes 底部，与 swipe 按钮同一水平）
+      let row = mesEl.querySelector(".novel-side-story-buttons");
       if (!row) {
         row = document.createElement("div");
         row.className = "novel-side-story-buttons";
-        mesBlock.appendChild(row);
+        mesEl.appendChild(row);
       }
       btn = document.createElement("div");
       btn.className = "mes_button novel-side-story-btn";
